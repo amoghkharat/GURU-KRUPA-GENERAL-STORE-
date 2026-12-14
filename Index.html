@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>गुरु कृपा जनरल स्टोअर - होम डिलिव्हरी</title>
+  <style>
+    :root { --primary: #1b5e20; --accent: #ff6f00; --bg: #f4f6f4; --card: #ffffff; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #222; padding-bottom: 90px; }
+    header { background: var(--primary); color: #fff; padding: 16px; position: sticky; top: 0; z-index: 10; }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    .controls { padding: 12px; background: #fff; display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #ddd; }
+    .controls input, .controls select { padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 0.95rem; flex: 1; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 12px; }
+    .card { background: var(--card); border-radius: 10px; padding: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); display: flex; flex-direction: column; justify-content: space-between; }
+    .cat { font-size: 0.72rem; color: #666; background: #eee; padding: 2px 6px; border-radius: 4px; align-self: flex-start; }
+    .name { font-weight: 700; font-size: 1rem; margin: 6px 0 2px; }
+    .unit { font-size: 0.82rem; color: #555; }
+    .price { font-weight: 700; color: var(--primary); margin: 8px 0; font-size: 1.05rem; }
+    .qty-box { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    button { cursor: pointer; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 600; }
+    .btn-add { background: var(--primary); color: #fff; width: 100%; }
+    .btn-qty { background: #e8f5e9; color: var(--primary); font-size: 1.1rem; padding: 4px 12px; }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--accent); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.15); }
+    .cart-bar button { background: #fff; color: var(--accent); font-size: 0.95rem; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 20; align-items: flex-end; }
+    .modal-content { background: #fff; width: 100%; max-height: 88vh; overflow-y: auto; border-radius: 16px 16px 0 0; padding: 16px; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.85rem; margin-bottom: 4px; font-weight: 600; }
+    .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+    .cart-item { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 8px 0; font-size: 0.92rem; }
+    .btn-whatsapp { background: #25D366; color: #fff; width: 100%; padding: 12px; font-size: 1rem; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>गुरु कृपा जनरल स्टोअर & GK नेट सेंटर</h1>
+  <p>घरपोच मोफत डिलिव्हरी | Cash on Delivery / UPI</p>
+</header>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="सामान शोधा (उदा. साखर, गूळ, तेल)..." oninput="renderProducts()" />
+  <select id="category" onchange="renderProducts()">
+    <option value="all">सर्व प्रकार</option>
+    <option value="गोड पदार्थ">साखर व गूळ</option>
+    <option value="धान्य व डाळी">धान्य व डाळी</option>
+    <option value="तेल व तूप">तेल व तूप</option>
+    <option value="मसाले व इतर">मसाले व इतर</option>
+  </select>
+</div>
+
+<div class="grid" id="productGrid"></div>
+
+<div class="cart-bar" id="cartBar" style="display:none;">
+  <div>
+    <strong id="cartCount">0 वस्तू</strong> | एकूण: <strong>₹<span id="cartTotal">0</span></strong>
+  </div>
+  <button onclick="openCheckout()">ऑर्डर पूर्ण करा &rarr;</button>
+</div>
+
+<div class="modal" id="checkoutModal">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">तुमची ऑर्डर</h3>
+      <button onclick="closeCheckout()" style="background:#eee;">✕</button>
+    </div>
+    <div id="cartItemsList" style="margin:12px 0;"></div>
+    <p><strong>एकूण बिल: ₹<span id="modalTotal">0</span></strong></p>
+
+    <div class="form-group">
+      <label>ग्राहकाचे नाव *</label>
+      <input type="text" id="custName" placeholder="पूर्ण नाव टाका" />
+    </div>
+    <div class="form-group">
+      <label>मोबाईल नंबर *</label>
+      <input type="tel" id="custPhone" placeholder="10 अंकी मोबाईल नंबर" />
+    </div>
+    <div class="form-group">
+      <label>घरचा पत्ता *</label>
+      <textarea id="custAddress" rows="2" placeholder="गाव / कॉलनी / घर नंबर"></textarea>
+    </div>
+    <div class="form-group">
+      <label>अतिरिक्त लिस्ट (जे वर नाही ते इथे लिहा)</label>
+      <textarea id="extraItems" rows="2" placeholder="उदा. १ साबण, २ पुडे बिस्कीट..."></textarea>
+    </div>
+
+    <button class="btn-whatsapp" onclick="sendWhatsAppOrder()">WhatsApp वर ऑर्डर पाठवा</button>
+  </div>
+</div>
+
+<script>
+  // तुमचा WhatsApp नंबर इथे टाका (91 सहित)
+  const STORE_WHATSAPP = "919999999999";
+
+  const products = [
+    { id: 1, name: "साखर (Sugar)", unit: "1 किलो", price: 42, cat: "गोड पदार्थ" },
+    { id: 2, name: "सेंद्रिय गूळ (Organic Jaggery)", unit: "1 किलो", price: 65, cat: "गोड पदार्थ" },
+    { id: 3, name: "काळा गूळ", unit: "1 किलो", price: 58, cat: "गोड पदार्थ" },
+    { id: 4, name: "तूर डाळ", unit: "1 किलो", price: 155, cat: "धान्य व डाळी" },
+    { id: 5, name: "मूग डाळ", unit: "1 किलो", price: 120, cat: "धान्य व डाळी" },
+    { id: 6, name: "हरभरा डाळ", unit: "1 किलो", price: 85, cat: "धान्य व डाळी" },
+    { id: 7, name: "इंद्रायणी तांदूळ", unit: "1 किलो", price: 70, cat: "धान्य व डाळी" },
+    { id: 8, name: "गहू (लोकवन)", unit: "1 किलो", price: 36, cat: "धान्य व डाळी" },
+    { id: 9, name: "ज्वारी", unit: "1 किलो", price: 45, cat: "धान्य व डाळी" },
+    { id: 10, name: "शेंगदाणा तेल", unit: "1 लिटर", price: 165, cat: "तेल व तूप" },
+    { id: 11, name: "सूर्यफूल तेल", unit: "1 लिटर", price: 130, cat: "तेल व तूप" },
+    { id: 12, name: "गावरान तूप", unit: "500 ग्रॅम", price: 320, cat: "तेल व तूप" },
+    { id: 13, name: "चहा पावडर", unit: "250 ग्रॅम", price: 95, cat: "मसाले व इतर" },
+    { id: 14, name: "कांदा लसूण मसाला", unit: "500 ग्रॅम", price: 140, cat: "मसाले व इतर" },
+    { id: 15, name: "मीठ (टाटा)", unit: "1 किलो", price: 28, cat: "मसाले व इतर" },
+    { id: 16, name: "शेंगदाणे", unit: "1 किलो", price: 130, cat: "मसाले व इतर" }
+  ];
+
+  let cart = {};
+
+  function renderProducts() {
+    const query = document.getElementById("search").value.toLowerCase();
+    const cat = document.getElementById("category").value;
+    const grid = document.getElementById("productGrid");
+    grid.innerHTML = "";
+
+    products
+      .filter(p => (cat === "all" || p.cat === cat) && p.name.toLowerCase().includes(query))
+      .forEach(p => {
+        const qty = cart[p.id] || 0;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <span class="cat">${p.cat}</span>
+            <div class="name">${p.name}</div>
+            <div class="unit">${p.unit}</div>
+          </div>
+          <div>
+            <div class="price">₹${p.price}</div>
+            ${qty === 0
+              ? `<button class="btn-add" onclick="updateQty(${p.id}, 1)">+ जोडा</button>`
+              : `<div class="qty-box">
+                   <button class="btn-qty" onclick="updateQty(${p.id}, -1)">-</button>
+                   <strong>${qty}</strong>
+                   <button class="btn-qty" onclick="updateQty(${p.id}, 1)">+</button>
+                 </div>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+  }
+
+  function updateQty(id, delta) {
+    cart[id] = (cart[id] || 0) + delta;
+    if (cart[id] <= 0) delete cart[id];
+    renderProducts();
+    updateCartBar();
+  }
+
+  function updateCartBar() {
+    let count = 0, total = 0;
+    for (const [id, qty] of Object.entries(cart)) {
+      const prod = products.find(p => p.id == id);
+      count += qty;
+      total += prod.price * qty;
+    }
+    const bar = document.getElementById("cartBar");
+    bar.style.display = count > 0 ? "flex" : "none";
+    document.getElementById("cartCount").innerText = `${count} वस्तू`;
+    document.getElementById("cartTotal").innerText = total;
+    document.getElementById("modalTotal").innerText = total;
+  }
+
+  function openCheckout() {
+    const list = document.getElementById("cartItemsList");
+    list.innerHTML = "";
+    for (const [id, qty] of Object.entries(cart)) {
+      const prod = products.find(p => p.id == id);
+      list.innerHTML += `<div class="cart-item"><span>${prod.name} (${prod.unit}) x ${qty}</span><strong>₹${prod.price * qty}</strong></div>`;
+    }
+    document.getElementById("checkoutModal").style.display = "flex";
+  }
+
+  function closeCheckout() {
+    document.getElementById("checkoutModal").style.display = "none";
+  }
+
+  function sendWhatsAppOrder() {
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+    const extra = document.getElementById("extraItems").value.trim();
+
+    if (!name || !phone || !address) {
+      alert("कृपया नाव, मोबाईल नंबर आणि पत्ता भरा.");
+      return;
+    }
+
+    let msg = `*गुरु कृपा जनरल स्टोअर - नवीन ऑर्डर*\n`;
+    msg += `नाव: ${name}\nफोन: ${phone}\nपत्ता: ${address}\n\n*सामानाची यादी:*\n`;
+    let total = 0;
+    for (const [id, qty] of Object.entries(cart)) {
+      const prod = products.find(p => p.id == id);
+      const sub = prod.price * qty;
+      total += sub;
+      msg += `- ${prod.name} (${prod.unit}) x ${qty} = ₹${sub}\n`;
+    }
+    if (extra) msg += `\n*अतिरिक्त वस्तू:*\n${extra}\n`;
+    msg += `\n*एकूण अंदाजित बिल: ₹${total}*`;
+
+    const url = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  }
+
+  renderProducts();
+</script>
+</body>
+</html>
