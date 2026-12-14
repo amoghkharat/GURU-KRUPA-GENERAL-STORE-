@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ಗುರುಕೃಪಾ ಜನರಲ್ ಸ್ಟೋರ್</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #333; }
+        .product { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input[type="text"], input[type="tel"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #25D366;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>ಗುರುಕೃಪಾ ಜನರಲ್ ಸ್ಟೋರ್</h1>
+    <p>ನಿಮ್ಮ ಆರ್ಡರ್ ಅನ್ನು ವಾಟ್ಸಾಪ್‌ಗೆ ಕಳುಹಿಸಿ.</p>
+
+    <label for="phone">ಫೋನ್ ನಂಬರ್:</label>
+    <input type="tel" id="phone" value="9876543210">
+
+    <label for="name">ಗ್ರಾಹಕರ ಹೆಸರು:</label>
+    <input type="text" id="name" placeholder="ನಿಮ್ಮ ಹೆಸರು">
+
+    <label for="address">ವಿಳಾಸ:</label>
+    <input type="text" id="address" placeholder="ನಿಮ್ಮ ವಿಳಾಸ">
+
+    <h2>ಲಭ್ಯವಿರುವ ವಸ್ತುಗಳು:</h2>
+
+    <div class="product">
+        <input type="checkbox" id="item1" name="item1" value="ಅಕ್ಕಿ (1 ಕೆಜಿ) - 50 ರೂ">
+        <label for="item1">ಅಕ್ಕಿ (1 ಕೆಜಿ) - 50 ರೂ</label>
+    </div>
+
+    <div class="product">
+        <input type="checkbox" id="item2" name="item2" value="ಸಕ್ಕರೆ (1 ಕೆಜಿ) - 40 ರೂ">
+        <label for="item2">ಸಕ್ಕರೆ (1 ಕೆಜಿ) - 40 ರೂ</label>
+    </div>
+
+    <button type="button" onclick="sendOrder()">ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಆರ್ಡರ್ ಕಳುಹಿಸಿ</button>
+
+    <script>
+        function sendOrder() {
+            const phone = document.getElementById("phone").value.replace(/\D/g, "");
+            const name = document.getElementById("name").value.trim();
+            const address = document.getElementById("address").value.trim();
+
+            const items = [];
+            if (document.getElementById("item1").checked) {
+                items.push(document.getElementById("item1").value);
+            }
+            if (document.getElementById("item2").checked) {
+                items.push(document.getElementById("item2").value);
+            }
+
+            if (!phone) {
+                alert("ದಯವಿಟ್ಟು ವಾಟ್ಸಾಪ್ ಫೋನ್ ನಂಬರ್ ನಮೂದಿಸಿ.");
+                return;
+            }
+
+            if (items.length === 0) {
+                alert("ದಯವಿಟ್ಟು ಕನಿಷ್ಠ ಒಂದು ವಸ್ತುವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.");
+                return;
+            }
+
+            const message =
+                "ನಮಸ್ಕಾರ, ನನಗೆ ಈ ಕೆಳಗಿನ ವಸ್ತುಗಳು ಬೇಕಾಗಿವೆ:\n" +
+                "ಹೆಸರು: " + name + "\n" +
+                "ವಿಳಾಸ: " + address + "\n\n" +
+                "ಆಯ್ಕೆ ಮಾಡಿದ ವಸ್ತುಗಳು:\n" + items.join("\n");
+
+            const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+            window.open(url, "_blank");
+        }
+    </script>
+</body>
+</html>
